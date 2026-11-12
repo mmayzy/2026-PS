@@ -4,7 +4,7 @@
  * Projeto   : bibliotech
  * Arquivo   : Livro.java
  * Autor     : Mayara
- * Descricao : representa um livro do acervo e seu estado de disponibilidade.
+ * Descricao : representa um livro do acervo, sua disponibilidade e sua capa.
  */
 
 public class Livro {
@@ -14,19 +14,34 @@ public class Livro {
     private String autor;
     private int ano;
     private boolean disponivel;
+    private String capa;
 
+    // Construtor sem ID e sem capa
     public Livro(String titulo, String autor, int ano) {
+        this(titulo, autor, ano, null);
+    }
+
+    // Construtor sem ID, com capa
+    public Livro(String titulo, String autor, int ano, String capa) {
         this.titulo = titulo;
         this.autor = autor;
         this.ano = ano;
+        this.capa = capa;
         this.disponivel = true;
     }
 
+    // Construtor com ID e sem capa
     public Livro(int id, String titulo, String autor, int ano) {
+        this(id, titulo, autor, ano, null);
+    }
+
+    // Construtor com ID e com capa
+    public Livro(int id, String titulo, String autor, int ano, String capa) {
         this.id = id;
         this.titulo = titulo;
         this.autor = autor;
         this.ano = ano;
+        this.capa = capa;
         this.disponivel = true;
     }
 
@@ -48,6 +63,14 @@ public class Livro {
 
     public int getAno() {
         return ano;
+    }
+
+    public String getCapa() {
+        return capa;
+    }
+
+    public void setCapa(String capa) {
+        this.capa = capa;
     }
 
     public boolean estaDisponivel() {
