@@ -1,4 +1,3 @@
-
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -19,7 +18,8 @@ public class TelaLivros extends JFrame {
     private final JTextField campoId = new JTextField(8);
     private final JTextField campoTitulo = new JTextField(18);
 
-    private final JLabel status = new JLabel("♡ Pronto para consultar livros.");
+    private final JLabel status =
+        new JLabel("♡ Pronto para consultar livros.");
 
     // Paleta coquette
     private final Color ROSA_CLARO = new Color(255, 240, 246);
@@ -129,7 +129,6 @@ public class TelaLivros extends JFrame {
                     int linha,
                     int coluna
                 ) {
-
                     JLabel label = new JLabel();
                     label.setHorizontalAlignment(SwingConstants.CENTER);
                     label.setVerticalAlignment(SwingConstants.CENTER);
@@ -169,7 +168,6 @@ public class TelaLivros extends JFrame {
                     int linha,
                     int coluna
                 ) {
-
                     Component componente =
                         super.getTableCellRendererComponent(
                             table, value, selecionado,
@@ -316,7 +314,6 @@ public class TelaLivros extends JFrame {
     }
 
     private JButton criarBotao(String texto) {
-
         JButton botao = new JButton(texto);
 
         botao.setFont(new Font("Serif", Font.BOLD, 13));
@@ -332,7 +329,6 @@ public class TelaLivros extends JFrame {
     }
 
     private void estilizarCampo(JTextField campo) {
-
         campo.setFont(new Font("Serif", Font.PLAIN, 14));
         campo.setForeground(ROSA_TEXTO);
         campo.setBackground(BRANCO);
@@ -347,7 +343,6 @@ public class TelaLivros extends JFrame {
 
     // Carregar miniatura da capa
     private ImageIcon carregarMiniatura(String caminho) {
-
         if (caminho == null || caminho.trim().isEmpty()) {
             return null;
         }
@@ -368,7 +363,6 @@ public class TelaLivros extends JFrame {
 
     // Adicionar livro à tabela
     private void adicionarLinha(Livro livro) {
-
         modelo.addRow(new Object[]{
             livro.getId(),
             carregarMiniatura(livro.getCapa()),
@@ -380,21 +374,33 @@ public class TelaLivros extends JFrame {
 
     // Carregar todos os livros
     private void carregarLivros() {
+        try {
+            List<Livro> livros = dao.listarLivros();
 
-        modelo.setRowCount(0);
+            modelo.setRowCount(0);
 
-        List<Livro> livros = dao.listarLivros();
+            for (Livro livro : livros) {
+                adicionarLinha(livro);
+            }
 
-        for (Livro livro : livros) {
-            adicionarLinha(livro);
+            status.setText(
+                "♡ Livros apresentados: " + livros.size()
+            );
+
+        } catch (PersistenciaException e) {
+            status.setText("♡ Não foi possível carregar os livros.");
+
+            JOptionPane.showMessageDialog(
+                this,
+                e.getMessage() + "\nVerifique se o MariaDB está ativo.",
+                "Erro de persistência",
+                JOptionPane.ERROR_MESSAGE
+            );
         }
-
-        status.setText("♡ Livros apresentados: " + livros.size());
     }
 
     // Buscar livro por ID
     private void buscarLivro() {
-
         String texto = campoId.getText().trim();
 
         int id;
@@ -402,103 +408,128 @@ public class TelaLivros extends JFrame {
         try {
             id = Integer.parseInt(texto);
 
-            if (id <= 0) {
-                throw new NumberFormatException();
-            }
-
-        } catch (NumberFormatException ex) {
-
+        } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(
                 this,
-                "Informe um ID inteiro positivo.",
+                "Informe um ID numérico válido.",
                 "Entrada inválida",
                 JOptionPane.WARNING_MESSAGE
             );
-
             return;
         }
 
-        Livro livro = dao.buscarLivroPorId(id);
+        if (id <= 0) {
+            JOptionPane.showMessageDialog(
+                this,
+                "O ID deve ser um número positivo.",
+                "Entrada inválida",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
 
-        modelo.setRowCount(0);
+        try {
+            Livro livro = dao.buscarLivroPorId(id);
 
-        if (livro == null) {
+            modelo.setRowCount(0);
 
-            status.setText("♡ Nenhum livro encontrado para o ID " + id);
+            if (livro == null) {
+                status.setText(
+                    "♡ Nenhum livro encontrado para o ID " + id
+                );
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Livro não encontrado."
+                );
+
+            } else {
+                adicionarLinha(livro);
+
+                status.setText(
+                    "♡ Livro encontrado: " + livro.getTitulo()
+                );
+            }
+
+        } catch (PersistenciaException e) {
+            status.setText("♡ Erro ao consultar o livro.");
 
             JOptionPane.showMessageDialog(
                 this,
-                "Livro não encontrado."
+                e.getMessage() + "\nVerifique a conexão com o banco.",
+                "Erro de persistência",
+                JOptionPane.ERROR_MESSAGE
             );
-
-        } else {
-
-            adicionarLinha(livro);
-
-            status.setText("♡ Livro encontrado: " + livro.getTitulo());
         }
     }
 
     // Buscar livros por título
     private void buscarPorTitulo() {
-
         String titulo = campoTitulo.getText().trim();
 
         if (titulo.isEmpty()) {
-
             JOptionPane.showMessageDialog(
                 this,
                 "Informe o título do livro.",
                 "Campo obrigatório",
                 JOptionPane.WARNING_MESSAGE
             );
-
             return;
         }
 
-        List<Livro> livros = dao.buscarLivrosPorTitulo(titulo);
+        try {
+            List<Livro> livros = dao.buscarLivrosPorTitulo(titulo);
 
-        modelo.setRowCount(0);
+            modelo.setRowCount(0);
 
-        for (Livro livro : livros) {
-            adicionarLinha(livro);
-        }
+            for (Livro livro : livros) {
+                adicionarLinha(livro);
+            }
 
-        status.setText("♡ Livros encontrados: " + livros.size());
+            status.setText(
+                "♡ Livros encontrados: " + livros.size()
+            );
 
-        if (livros.isEmpty()) {
+            if (livros.isEmpty()) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Nenhum livro encontrado."
+                );
+            }
+
+        } catch (PersistenciaException e) {
+            status.setText("♡ Erro ao pesquisar livros.");
+
             JOptionPane.showMessageDialog(
                 this,
-                "Nenhum livro encontrado."
+                e.getMessage() + "\nVerifique a conexão com o banco.",
+                "Erro de persistência",
+                JOptionPane.ERROR_MESSAGE
             );
         }
     }
 
     // Selecionar e salvar capa
     private void selecionarCapa() {
-
         int linhaSelecionada = tabela.getSelectedRow();
 
         if (linhaSelecionada == -1) {
-
             JOptionPane.showMessageDialog(
                 this,
                 "Selecione um livro na tabela primeiro.",
                 "Nenhum livro selecionado",
                 JOptionPane.WARNING_MESSAGE
             );
-
             return;
         }
 
-        int linhaModelo = tabela.convertRowIndexToModel(linhaSelecionada);
+        int linhaModelo =
+            tabela.convertRowIndexToModel(linhaSelecionada);
 
         int id = (int) modelo.getValueAt(linhaModelo, 0);
-
         String titulo = (String) modelo.getValueAt(linhaModelo, 2);
 
         JFileChooser seletor = new JFileChooser();
-
         seletor.setDialogTitle("Escolher capa para " + titulo);
 
         FileNameExtensionFilter filtro =
@@ -519,15 +550,12 @@ public class TelaLivros extends JFrame {
         File arquivoSelecionado = seletor.getSelectedFile();
 
         try {
+            String caminho =
+                ImagemLivro.salvarImagem(arquivoSelecionado);
 
-            // Salvar a imagem na pasta do projeto
-            String caminho = ImagemLivro.salvarImagem(arquivoSelecionado);
-
-            // Gravar o caminho no banco de dados
             boolean atualizado = dao.atualizarCapa(id, caminho);
 
             if (atualizado) {
-
                 carregarLivros();
 
                 status.setText("♡ Capa atualizada: " + titulo);
@@ -540,30 +568,37 @@ public class TelaLivros extends JFrame {
                 );
 
             } else {
-
                 JOptionPane.showMessageDialog(
                     this,
-                    "A imagem foi salva, mas não foi possível atualizar o banco de dados.",
+                    "Não foi possível atualizar o livro no banco de dados.",
                     "Erro ao atualizar",
                     JOptionPane.ERROR_MESSAGE
                 );
             }
 
-        } catch (IOException ex) {
-
+        } catch (IOException e) {
             JOptionPane.showMessageDialog(
                 this,
-                "Não foi possível salvar a imagem:\n" + ex.getMessage(),
+                "Não foi possível salvar a imagem:\n" + e.getMessage(),
                 "Erro ao salvar capa",
                 JOptionPane.ERROR_MESSAGE
             );
 
             status.setText("♡ Erro ao salvar a capa.");
+
+        } catch (PersistenciaException e) {
+            JOptionPane.showMessageDialog(
+                this,
+                e.getMessage() + "\nVerifique a conexão com o banco.",
+                "Erro de persistência",
+                JOptionPane.ERROR_MESSAGE
+            );
+
+            status.setText("♡ Erro ao atualizar a capa.");
         }
     }
 
     public static void main(String[] args) {
-
         SwingUtilities.invokeLater(() -> {
             new TelaLivros().setVisible(true);
         });
