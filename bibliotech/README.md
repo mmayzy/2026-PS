@@ -234,8 +234,29 @@ Com o servidor do banco iniciado e as variáveis de ambiente configuradas, execu
 javac -cp ".:lib/*" Conexao.java TesteConexao.java LivroDAO.java TesteLivroDAO.java
 java -cp ".:lib/*" TesteConexao
 java -cp ".:lib/*" TesteLivroDAO
+```
 
 ### 11.5 Resultado do desafio
 O desafio prático foi executado com sucesso: o livro O Pequeno Principe foi cadastrado, outro livro foi inserido, o título do primeiro foi atualizado para O Pequeno Principe - Edicao Revisada e o segundo registro foi excluído. As operações retornaram true.
 
 O sistema ainda possui funcionalidades que podem ser desenvolvidas em etapas futuras, como a persistência de leitores e empréstimos, a listagem de empréstimos atrasados e a reserva de livros.
+## Banco de dados: como recriar
+
+A estrutura do banco está no arquivo `banco.sql`. Dentro da pasta `bibliotech`, execute:
+
+```bash
+sudo service mariadb start
+sudo mariadb < banco.sql
+```
+
+O arquivo cria o banco `bibliotech` e a tabela `livros`, incluindo a coluna `capa`. O usuário da aplicação e sua senha devem ser configurados separadamente pelas variáveis `DB_USER` e `DB_PASSWORD`.
+
+## Correções da Aula 47
+
+| Correção | Sintoma | Causa | Onde foi corrigido | Como verificar |
+|---|---|---|---|---|
+| P1 | Livro recuperado do banco aparecia emprestado | O construtor com ID não inicializava a disponibilidade | `Livro.java` | `TesteCorrecoes` |
+| P2 | O banco recusava alterações na estrutura | O usuário da aplicação não possui permissão ALTER | `banco.sql`, executado como administrador | `DESCRIBE livros;` |
+| P3 | O cadastro não compilava ou não salvava corretamente | A chamada ao DAO precisava receber título, autor e ano | `TelaCadastroLivro.java` e `TelaLivros.java` | Botão Novo livro e `TesteCorrecoes` |
+| P4 | A busca confundia falha de conexão com livro inexistente | A falha de persistência precisava ser comunicada como exceção | `LivroDAO.java` e `TelaLivros.java` | Teste com o MariaDB parado |
+| P5 | As operações de escrita precisavam tratar falhas de persistência | As exceções SQL devem ser encapsuladas e operações sem alterações devem retornar `false` | `LivroDAO.java` | Testes de persistência |

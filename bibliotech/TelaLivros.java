@@ -263,6 +263,9 @@ public class TelaLivros extends JFrame {
         linhaCapa.add(selecionarCapa);
         linhaCapa.add(dicaCapa);
 
+        JButton botaoNovo = criarBotao("♡ Novo livro");
+        linhaCapa.add(botaoNovo);
+
         controles.add(linhaId);
         controles.add(linhaTitulo);
         controles.add(linhaCapa);
@@ -295,6 +298,7 @@ public class TelaLivros extends JFrame {
         mostrarTodos.addActionListener(e -> carregarLivros());
 
         selecionarCapa.addActionListener(e -> selecionarCapa());
+        botaoNovo.addActionListener(e -> novoLivro());
 
         limpar.addActionListener(e -> {
             campoId.setText("");
@@ -596,6 +600,11 @@ public class TelaLivros extends JFrame {
 
             status.setText("♡ Erro ao atualizar a capa.");
         }
+    }
+
+    private void novoLivro() {
+        new TelaCadastroLivro(this).setVisible(true);
+        carregarLivros();
     }
 
     public static void main(String[] args) {
