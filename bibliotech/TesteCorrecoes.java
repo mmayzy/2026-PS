@@ -58,6 +58,11 @@ public class TesteCorrecoes {
                 dao.excluirLivro(achado.getId());
             }
 
+            verificar(
+                "P3 o teste removeu o livro que cadastrou",
+                dao.buscarLivrosPorTitulo(titulo).isEmpty()
+            );
+
             // P5: atualizar livro inexistente deve retornar false.
             boolean atualizou = dao.atualizarLivro(
                 -1,
