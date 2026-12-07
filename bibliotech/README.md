@@ -239,7 +239,7 @@ java -cp ".:lib/*" TesteLivroDAO
 ### 11.5 Resultado do desafio
 O desafio prático foi executado com sucesso: o livro O Pequeno Principe foi cadastrado, outro livro foi inserido, o título do primeiro foi atualizado para O Pequeno Principe - Edicao Revisada e o segundo registro foi excluído. As operações retornaram true.
 
-O sistema ainda possui funcionalidades que podem ser desenvolvidas em etapas futuras, como a persistência de leitores e empréstimos, a listagem de empréstimos atrasados e a reserva de livros.
+O sistema ainda possui funcionalidades que podem ser desenvolvidas em etapas futuras, como a persistência de empréstimos, a listagem de empréstimos atrasados e a reserva de livros. A persistência de leitores foi implementada na Aula 48.
 ## Banco de dados: como recriar
 
 A estrutura do banco está no arquivo `banco.sql`. Dentro da pasta `bibliotech`, execute:
@@ -249,7 +249,7 @@ sudo service mariadb start
 sudo mariadb < banco.sql
 ```
 
-O arquivo cria o banco `bibliotech` e a tabela `livros`, incluindo a coluna `capa`. O usuário da aplicação e sua senha devem ser configurados separadamente pelas variáveis `DB_USER` e `DB_PASSWORD`.
+O arquivo cria o banco `bibliotech` e as tabelas `livros` (incluindo a coluna `capa`) e `leitores`. O usuário da aplicação e sua senha devem ser configurados separadamente pelas variáveis `DB_USER` e `DB_PASSWORD`.
 
 ## Correções da Aula 47
 
@@ -272,7 +272,7 @@ O cadastro de leitores passou a morar no banco. O caminho de um leitor, da tabel
 | DAO | `LeitorDAO.java` | cadastra, busca por matrícula, lista e exclui leitores |
 | regras | `ValidadorLeitor.java` | exige nome e matrícula e limita empréstimos de 1 a 5 livros |
 | janela | `TelaLeitores.java` | formulário de cadastro e tabela de leitores |
-| teste | `TesteLeitores.java` | realiza sete verificações do cadastro no banco |
+| teste | `TesteLeitores.java` | realiza dez verificações: sete do cadastro no banco e três das regras do validador |
 
 ### Como recriar e verificar
 
@@ -287,4 +287,28 @@ java -cp ".:lib/*" TelaLeitores
 
 O usuário `bibliotech` precisa ter permissões de SELECT, INSERT, UPDATE e DELETE no banco. A criação ou alteração da estrutura é executada como administrador.
 
-O que ainda falta: registrar empréstimos e devoluções no banco e gerar os relatórios, temas das próximas aulas.
+### Nível B: testes das regras de validação
+
+O `TesteLeitores` também verifica, com `try` e `catch`, as três mensagens do `ValidadorLeitor`:
+
+- Nome em branco: `O nome é obrigatório.`
+- Matrícula em branco: `A matrícula é obrigatória.`
+- Limite fora de 1 a 5: `O limite deve ficar entre 1 e 5 livros.`
+
+O teste completo realiza dez verificações: sete de persistência e três de validação. Para executar:
+
+```bash
+javac -cp ".:lib/*" *.java
+java -cp ".:lib/*" TesteCorrecoes
+java -cp ".:lib/*" TesteLeitores
+```
+
+### Nível A: exclusão pela janela
+
+A `TelaLeitores` possui o botão **Excluir selecionado**. Para usar, selecione uma linha da tabela, clique no botão e confirme a operação. O método chama `LeitorDAO.excluirLeitor(id)`, atualiza a listagem após a exclusão e informa quando não há seleção ou quando ocorre uma falha de persistência.
+
+A exclusão manual foi testada pela interface: a pessoa seleciona o leitor, confirma a exclusão e verifica que ele deixa de aparecer na tabela. O `TesteLeitores` também remove o registro temporário que cria durante a execução.
+
+A pasta `lib/` contém o driver JDBC necessário para executar localmente e não deve ser adicionada ao commit se a orientação da atividade pede que ela fique fora do Git.
+
+O que ainda falta no projeto: registrar empréstimos e devoluções no banco e gerar os relatórios, temas das próximas aulas.
