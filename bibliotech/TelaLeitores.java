@@ -3,7 +3,7 @@
  * Projeto   : bibliotech
  * Arquivo   : TelaLeitores.java
  * Autor     : Mayara
- * Descricao : janela para cadastrar e listar leitores (Aula 48).
+ * Descricao : janela para cadastrar, listar e excluir leitores (Aula 48).
  */
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -13,6 +13,7 @@ import java.util.List;
 public class TelaLeitores extends JFrame {
     private final LeitorDAO dao = new LeitorDAO();
     private final DefaultTableModel modelo;
+    private final JTable tabela;
     private final JTextField campoNome = new JTextField(18);
     private final JTextField campoMatricula = new JTextField(10);
     private final JTextField campoLimite = new JTextField("3", 3);
@@ -20,7 +21,7 @@ public class TelaLeitores extends JFrame {
 
     public TelaLeitores() {
         setTitle("BiblioTech ♡ Leitores");
-        setSize(820, 420);
+        setSize(900, 440);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout(8, 8));
@@ -33,10 +34,13 @@ public class TelaLeitores extends JFrame {
                 return false;
             }
         };
-        add(new JScrollPane(new JTable(modelo)), BorderLayout.CENTER);
+        tabela = new JTable(modelo);
+        tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        add(new JScrollPane(tabela), BorderLayout.CENTER);
 
         JPanel formulario = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JButton botaoCadastrar = new JButton("♡ Cadastrar leitor");
+        JButton botaoExcluir = new JButton("Excluir selecionado");
         formulario.add(new JLabel("Nome:"));
         formulario.add(campoNome);
         formulario.add(new JLabel("Matrícula:"));
@@ -44,10 +48,12 @@ public class TelaLeitores extends JFrame {
         formulario.add(new JLabel("Limite:"));
         formulario.add(campoLimite);
         formulario.add(botaoCadastrar);
+        formulario.add(botaoExcluir);
         add(formulario, BorderLayout.NORTH);
         add(status, BorderLayout.SOUTH);
 
         botaoCadastrar.addActionListener(e -> cadastrar());
+        botaoExcluir.addActionListener(e -> excluirSelecionado());
         carregarLeitores();
     }
 
@@ -74,7 +80,7 @@ public class TelaLeitores extends JFrame {
             String matricula = campoMatricula.getText().trim();
             int limite = Integer.parseInt(campoLimite.getText().trim());
 
-            // A validação acontece antes de qualquer acesso ao DAO.
+            // A validacao acontece antes de qualquer acesso ao DAO.
             ValidadorLeitor.validar(nome, matricula, limite);
             boolean salvou = dao.adicionarLeitor(nome, matricula, limite);
 
@@ -99,6 +105,46 @@ public class TelaLeitores extends JFrame {
             JOptionPane.showMessageDialog(
                 this, e.getMessage(), "Dados inválidos", JOptionPane.WARNING_MESSAGE
             );
+        } catch (PersistenciaException e) {
+            avisarBancoFora();
+        }
+    }
+
+    // Nivel A: exclui somente a linha selecionada, depois de confirmar.
+    private void excluirSelecionado() {
+        int linha = tabela.getSelectedRow();
+        if (linha < 0) {
+            JOptionPane.showMessageDialog(
+                this, "Selecione um leitor na tabela.",
+                "Nenhum leitor selecionado", JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int id = ((Number) modelo.getValueAt(linha, 0)).intValue();
+        String nome = String.valueOf(modelo.getValueAt(linha, 1));
+
+        int resposta = JOptionPane.showConfirmDialog(
+            this,
+            "Deseja realmente excluir o leitor " + nome + "?",
+            "Confirmar exclusão",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE
+        );
+
+        if (resposta != JOptionPane.YES_OPTION) return;
+
+        try {
+            if (dao.excluirLeitor(id)) {
+                carregarLeitores();
+                status.setText("Leitor excluído: " + nome);
+            } else {
+                status.setText("O leitor selecionado não foi encontrado.");
+                JOptionPane.showMessageDialog(
+                    this, "O leitor não foi encontrado no banco.",
+                    "Exclusão não realizada", JOptionPane.WARNING_MESSAGE
+                );
+            }
         } catch (PersistenciaException e) {
             avisarBancoFora();
         }
