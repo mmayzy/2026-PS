@@ -181,7 +181,7 @@ Nesta etapa, o sistema ainda não implementa todas as funcionalidades previstas 
 | Cálculo da data prevista de devolução em 7 dias | Implementado |
 | Listagem de empréstimos atrasados | Ainda não implementado |
 | Reserva de livros | Ainda não implementado |
-| Persistência dos dados em banco de dados |implementado parcialmente |
+| Persistência dos dados em banco de dados | Implementada parcialmente: livros e leitores; empréstimos ainda não |
 | Sistema de login e autenticação de usuários | Ainda não implementado |
 
 As funcionalidades que ainda não foram implementadas ficam registradas para possíveis evoluções futuras do sistema.
@@ -271,7 +271,7 @@ O cadastro de leitores passou a morar no banco. O caminho de um leitor, da tabel
 | classe | `Leitor.java` | representa o leitor em Java, incluindo o ID gerado pelo banco |
 | DAO | `LeitorDAO.java` | cadastra, busca por matrícula, lista e exclui leitores |
 | regras | `ValidadorLeitor.java` | exige nome e matrícula e limita empréstimos de 1 a 5 livros |
-| janela | `TelaLeitores.java` | formulário de cadastro e tabela de leitores |
+| janela | `TelaLeitores.java` | formulário, tabela de leitores e exclusão do selecionado com confirmação |
 | teste | `TesteLeitores.java` | realiza dez verificações: sete do cadastro no banco e três das regras do validador |
 
 ### Como recriar e verificar
@@ -307,7 +307,7 @@ java -cp ".:lib/*" TesteLeitores
 
 A `TelaLeitores` possui o botão **Excluir selecionado**. Para usar, selecione uma linha da tabela, clique no botão e confirme a operação. O método chama `LeitorDAO.excluirLeitor(id)`, atualiza a listagem após a exclusão e informa quando não há seleção ou quando ocorre uma falha de persistência.
 
-A exclusão manual foi testada pela interface: a pessoa seleciona o leitor, confirma a exclusão e verifica que ele deixa de aparecer na tabela. O `TesteLeitores` também remove o registro temporário que cria durante a execução.
+Para testar a exclusão manual pela interface: selecione um leitor de teste na tabela, clique em **Excluir selecionado**, confirme e verifique que ele deixa de aparecer. O `TesteLeitores` também remove o registro temporário que cria durante a execução.
 
 A pasta `lib/` contém o driver JDBC necessário para executar localmente e não deve ser adicionada ao commit se a orientação da atividade pede que ela fique fora do Git.
 
