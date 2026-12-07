@@ -260,3 +260,31 @@ O arquivo cria o banco `bibliotech` e a tabela `livros`, incluindo a coluna `cap
 | P3 | O cadastro não compilava ou não salvava corretamente | A chamada ao DAO precisava receber título, autor e ano | `TelaCadastroLivro.java` e `TelaLivros.java` | Botão Novo livro e `TesteCorrecoes` |
 | P4 | A busca confundia falha de conexão com livro inexistente | A falha de persistência precisava ser comunicada como exceção | `LivroDAO.java` e `TelaLivros.java` | Teste com o MariaDB parado |
 | P5 | As operações de escrita precisavam tratar falhas de persistência | As exceções SQL devem ser encapsuladas e operações sem alterações devem retornar `false` | `LivroDAO.java` | Testes de persistência |
+
+## Leitores (Aula 48)
+
+O cadastro de leitores passou a morar no banco. O caminho de um leitor, da tabela até a janela:
+
+| Camada | Arquivo | O que faz |
+|---|---|---|
+| tabela | `banco.sql` (tabela `leitores`) | guarda nome, matrícula (sem repetição) e limite de empréstimos |
+| classe | `Leitor.java` | representa o leitor em Java, incluindo o ID gerado pelo banco |
+| DAO | `LeitorDAO.java` | cadastra, busca por matrícula, lista e exclui leitores |
+| regras | `ValidadorLeitor.java` | exige nome e matrícula e limita empréstimos de 1 a 5 livros |
+| janela | `TelaLeitores.java` | formulário de cadastro e tabela de leitores |
+| teste | `TesteLeitores.java` | realiza sete verificações do cadastro no banco |
+
+### Como recriar e verificar
+
+Dentro da pasta `bibliotech`, com MariaDB iniciado e as variáveis `DB_USER` e `DB_PASSWORD` configuradas no terminal:
+
+```bash
+sudo mariadb < banco.sql
+javac -cp ".:lib/*" *.java
+java -cp ".:lib/*" TesteLeitores
+java -cp ".:lib/*" TelaLeitores
+```
+
+O usuário `bibliotech` precisa ter permissões de SELECT, INSERT, UPDATE e DELETE no banco. A criação ou alteração da estrutura é executada como administrador.
+
+O que ainda falta: registrar empréstimos e devoluções no banco e gerar os relatórios, temas das próximas aulas.
