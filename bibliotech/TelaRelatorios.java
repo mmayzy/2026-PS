@@ -184,10 +184,10 @@ public class TelaRelatorios extends JFrame {
     }
 
     private String escaparCSV(String valor) {
-        String texto = valor.replace("\\"", "\\"\\"");
-        if (texto.contains(";") || texto.contains("\\"") ||
-            texto.contains("\\n") || texto.contains("\\r")) {
-            return "\\"" + texto + "\\"";
+        String texto = valor.replace("\"", "\"\"");
+        if (texto.contains(";") || texto.contains("\"") ||
+            texto.contains("\n") || texto.contains("\r")) {
+            return "\"" + texto + "\"";
         }
         return texto;
     }
