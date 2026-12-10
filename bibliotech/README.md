@@ -200,7 +200,7 @@ As funcionalidades que ainda não foram implementadas ficam registradas para pos
 
 ## 11. Persistência de dados
 
-Nesta etapa, o BiblioTech passou a utilizar um banco de dados relacional para armazenar os livros cadastrados. A conexão é feita por JDBC, utilizando o driver MariaDB Connector/J.
+Nesta etapa, o BiblioTech utiliza um banco de dados relacional para armazenar livros, leitores e o histórico de empréstimos e devoluções. A conexão é feita por JDBC, utilizando o driver MariaDB Connector/J.
 
 ### 11.1 Banco de dados
 
@@ -249,7 +249,7 @@ sudo service mariadb start
 sudo mariadb < banco.sql
 ```
 
-O arquivo cria o banco `bibliotech` e as tabelas `livros` (incluindo a coluna `capa`) e `leitores`. O usuário da aplicação e sua senha devem ser configurados separadamente pelas variáveis `DB_USER` e `DB_PASSWORD`.
+O arquivo cria o banco `bibliotech` e as tabelas `livros` (incluindo a coluna `capa`), `leitores` e `emprestimos`. O usuário da aplicação e sua senha devem ser configurados separadamente pelas variáveis `DB_USER` e `DB_PASSWORD`.
 
 ## Correções da Aula 47
 
@@ -311,4 +311,34 @@ Para testar a exclusão manual pela interface: selecione um leitor de teste na t
 
 A pasta `lib/` contém o driver JDBC necessário para executar localmente e não deve ser adicionada ao commit se a orientação da atividade pede que ela fique fora do Git.
 
-O que ainda falta no projeto: registrar empréstimos e devoluções no banco e gerar os relatórios, temas das próximas aulas.
+O que ainda falta no projeto: gerar os relatórios, tema das próximas aulas.
+
+
+## Empréstimos e devoluções (Aula 49)
+
+Os empréstimos passaram a ser persistidos no MariaDB. A tabela `emprestimos` liga livros e leitores por chaves estrangeiras e mantém as datas de retirada, prazo e devolução. Um empréstimo em aberto é aquele cuja `data_devolucao` está `NULL`; a disponibilidade do livro é consultada a partir desse histórico, sem duplicar o estado em outra coluna.
+
+| Camada | Arquivo | Responsabilidade |
+|---|---|---|
+| tabela | `banco.sql` (`emprestimos`) | relaciona livro e leitor por duas chaves estrangeiras e preserva o histórico |
+| regras e persistência | `EmprestimoDAO.java` | valida livro, leitor, disponibilidade e limite; registra empréstimos e devoluções |
+| exceção | `EmprestimoInvalidoException.java` | informa o motivo de uma tentativa de empréstimo recusada |
+| interface | `TelaEmprestimos.java` | permite emprestar, devolver e consultar os empréstimos em aberto |
+| teste | `TesteEmprestimos.java` | verifica as regras e operações de persistência no MariaDB |
+
+O prazo padrão é de sete dias (`EmprestimoDAO.PRAZO_DIAS`). A devolução preenche `data_devolucao`, sem apagar o registro, para preservar o histórico.
+
+### Como recriar e verificar
+
+Com MariaDB iniciado e as variáveis `DB_USER` e `DB_PASSWORD` configuradas:
+
+```bash
+sudo mariadb < banco.sql
+javac -cp ".:lib/*" *.java
+java -cp ".:lib/*" TesteEmprestimos
+java -cp ".:lib/*" TelaEmprestimos
+```
+
+O usuário da aplicação precisa ter permissões de leitura e escrita nas três tabelas. A criação das tabelas é executada como administrador.
+
+Os relatórios (incluindo empréstimos atrasados) e uma janela principal que reúna as telas permanecem como evoluções futuras.
