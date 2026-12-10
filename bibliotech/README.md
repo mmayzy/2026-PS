@@ -360,7 +360,7 @@ O BiblioTech reúne as informações já gravadas para responder quatro pergunta
 | Arquivo | Responsabilidade |
 |---|---|
 | `RelatorioDAO.java` | Executa as quatro consultas e devolve linhas genéricas para a interface. |
-| `TelaRelatorios.java` | Apresenta os quatro relatórios em uma tabela, por meio de botões. |
+| `TelaRelatorios.java` | Apresenta os quatro relatórios e exporta a tabela visível para CSV. |
 | `TesteRelatorios.java` | Verifica as consultas, o atraso, os leitores sem empréstimos e a preservação do histórico. |
 | `TelaPrincipal.java` | Abre as janelas de livros, leitores, empréstimos e relatórios. |
 | `Main.java` | Inicia a tela principal do sistema. |
@@ -401,4 +401,8 @@ O workflow `.github/workflows/bibliotech-tests.yml` prepara MariaDB, compila as 
 
 - Reservar livros.
 - Autenticar usuários e separar permissões por perfil.
-- Exportar os relatórios para arquivos.
+
+
+### Nível A: exportação dos relatórios
+
+Na janela **Relatórios**, primeiro escolha um dos quatro relatórios e depois clique em **Exportar CSV**. O arquivo `relatorio-bibliotech.csv` é salvo na pasta pessoal do usuário (`user.home`), fora do repositório. A primeira linha contém os títulos das colunas; as linhas seguintes contêm os registros, separados por ponto e vírgula. O conteúdo é gravado em UTF-8.

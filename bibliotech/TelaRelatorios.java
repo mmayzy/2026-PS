@@ -6,6 +6,12 @@
  * Descricao : apresenta os quatro relatorios do acervo e dos emprestimos.
  */
 import javax.swing.*;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
@@ -44,6 +50,7 @@ public class TelaRelatorios extends JFrame {
         adicionarBotao(botoes, "Situação do acervo", this::mostrarAcervo);
         adicionarBotao(botoes, "Empréstimos atrasados", this::mostrarAtrasados);
         adicionarBotao(botoes, "Por leitor", this::mostrarPorLeitor);
+        adicionarBotao(botoes, "Exportar CSV", this::exportarRelatorio);
 
         tabela.setFont(new Font("Serif", Font.PLAIN, 15));
         tabela.setForeground(ROSA_TEXTO);
@@ -118,6 +125,71 @@ public class TelaRelatorios extends JFrame {
             new String[]{"Leitor", "Empréstimos", "Em mãos"},
             dao.listarPorLeitor()
         ));
+    }
+
+
+    /*
+     * Exporta exatamente o relatório que está visível na tabela.
+     * O arquivo fica na pasta pessoal do usuário, fora do repositório.
+     */
+    private void exportarRelatorio() {
+        if (modelo.getColumnCount() == 0) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Escolha um relatório antes de exportar.",
+                "Nenhum relatório selecionado",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        Path arquivo = Paths.get(
+            System.getProperty("user.home"),
+            "relatorio-bibliotech.csv"
+        );
+
+        try (BufferedWriter escritor = Files.newBufferedWriter(
+                arquivo, StandardCharsets.UTF_8)) {
+
+            for (int coluna = 0; coluna < modelo.getColumnCount(); coluna++) {
+                if (coluna > 0) escritor.write(";");
+                escritor.write(escaparCSV(modelo.getColumnName(coluna)));
+            }
+            escritor.newLine();
+
+            for (int linha = 0; linha < modelo.getRowCount(); linha++) {
+                for (int coluna = 0; coluna < modelo.getColumnCount(); coluna++) {
+                    if (coluna > 0) escritor.write(";");
+                    Object valor = modelo.getValueAt(linha, coluna);
+                    escritor.write(escaparCSV(valor == null ? "" : valor.toString()));
+                }
+                escritor.newLine();
+            }
+
+            status.setText("♡ Arquivo salvo em: " + arquivo);
+            JOptionPane.showMessageDialog(
+                this,
+                "Relatório exportado com sucesso para:\n" + arquivo,
+                "Exportação concluída",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Não foi possível salvar o relatório:\n" + e.getMessage(),
+                "Erro ao exportar",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private String escaparCSV(String valor) {
+        String texto = valor.replace("\"", "\"\"");
+        if (texto.contains(";") || texto.contains("\"") ||
+            texto.contains("\n") || texto.contains("\r")) {
+            return "\"" + texto + "\"";
+        }
+        return texto;
     }
 
     private void consultar(Runnable consulta) {
