@@ -32,7 +32,7 @@ O projeto foi desenvolvido de forma iterativa e incremental, com a implementaç�
 | RF03 | O sistema deve permitir que o leitor consulte a disponibilidade de um livro. | HU01 | Implementado |
 | RF04 | O sistema deve permitir que a bibliotecária registre a devolução de um livro. | HU02 | Implementado |
 | RF05 | O sistema deve permitir que a bibliotecária registre um empréstimo. | HU03 | Implementado |
-| RF06 | O sistema deve listar os empréstimos atrasados. | HU05 | Ainda não implementado |
+| RF06 | O sistema deve listar os empréstimos atrasados. | HU05 | Implementado |
 | RF07 | O sistema deve calcular a data de devolução do empréstimo. | Escopo do projeto | Implementado |
 
 ### 3.2 Requisitos não funcionais
@@ -145,7 +145,7 @@ A interface gráfica permite realizar empréstimos e devoluções e atualizar a 
 | RF03 | HU01 | `Biblioteca` / `Livro` | `TesteRequisitos` |
 | RF04 | HU02 | `Biblioteca` / `Emprestimo` | `TesteRequisitos` |
 | RF05 | HU03 | `Biblioteca` / `Emprestimo` | `TesteRequisitos` |
-| RF06 | HU05 | Ainda não implementado | Ainda não verificado |
+| RF06 | HU05 | `RelatorioDAO` / `TelaRelatorios` | `TesteRelatorios` |
 | RF07 | Escopo do projeto | `Emprestimo` | Data prevista calculada para 7 dias |
 
 ## 8. Verificação dos requisitos
@@ -179,9 +179,9 @@ Nesta etapa, o sistema ainda não implementa todas as funcionalidades previstas 
 | Registro de empréstimos | Implementado |
 | Registro de devoluções | Implementado |
 | Cálculo da data prevista de devolução em 7 dias | Implementado |
-| Listagem de empréstimos atrasados | Ainda não implementado |
+| Listagem de empréstimos atrasados | Implementado nos relatórios |
 | Reserva de livros | Ainda não implementado |
-| Persistência dos dados em banco de dados | Implementada parcialmente: livros e leitores; empréstimos ainda não |
+| Persistência dos dados em banco de dados | Implementada para livros, leitores e empréstimos |
 | Sistema de login e autenticação de usuários | Ainda não implementado |
 
 As funcionalidades que ainda não foram implementadas ficam registradas para possíveis evoluções futuras do sistema.
@@ -239,7 +239,7 @@ java -cp ".:lib/*" TesteLivroDAO
 ### 11.5 Resultado do desafio
 O desafio prático foi executado com sucesso: o livro O Pequeno Principe foi cadastrado, outro livro foi inserido, o título do primeiro foi atualizado para O Pequeno Principe - Edicao Revisada e o segundo registro foi excluído. As operações retornaram true.
 
-O sistema ainda possui funcionalidades que podem ser desenvolvidas em etapas futuras, como a persistência de empréstimos, a listagem de empréstimos atrasados e a reserva de livros. A persistência de leitores foi implementada na Aula 48.
+O sistema ainda possui funcionalidades que podem ser desenvolvidas em etapas futuras, como a reserva de livros e a autenticação de usuários.
 ## Banco de dados: como recriar
 
 A estrutura do banco está no arquivo `banco.sql`. Dentro da pasta `bibliotech`, execute:
@@ -311,7 +311,7 @@ Para testar a exclusão manual pela interface: selecione um leitor de teste na t
 
 A pasta `lib/` contém o driver JDBC necessário para executar localmente e não deve ser adicionada ao commit se a orientação da atividade pede que ela fique fora do Git.
 
-O que ainda falta no projeto: gerar os relatórios, tema das próximas aulas.
+O projeto já possui relatórios e uma tela principal de entrada, implementados na Aula 50.
 
 
 ## Empréstimos e devoluções (Aula 49)
@@ -341,4 +341,64 @@ java -cp ".:lib/*" TelaEmprestimos
 
 O usuário da aplicação precisa ter permissões de leitura e escrita nas três tabelas. A criação das tabelas é executada como administrador.
 
-Os relatórios (incluindo empréstimos atrasados) e uma janela principal que reúna as telas permanecem como evoluções futuras.
+Os quatro relatórios e a tela principal foram implementados na Aula 50.
+
+
+## Relatórios e tela principal (Aula 50)
+
+O BiblioTech reúne as informações já gravadas para responder quatro perguntas da biblioteca. Os relatórios são consultas `SELECT`: não criam tabelas nem alteram os registros.
+
+| Relatório | Consulta | O que apresenta |
+|---|---|---|
+| Empréstimos em aberto | `JOIN` entre empréstimos, livros e leitores | Título, leitor, retirada e data prevista |
+| Situação do acervo | `LEFT JOIN` com empréstimos em aberto | Todos os livros, como disponível ou emprestado |
+| Empréstimos atrasados | `JOIN` e `DATEDIFF` | Livro, leitor e quantidade de dias de atraso |
+| Empréstimos por leitor | `LEFT JOIN`, `GROUP BY` e `COUNT` | Total histórico e quantidade de livros em mãos, inclusive leitores com zero |
+
+### Arquivos da Aula 50
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `RelatorioDAO.java` | Executa as quatro consultas e devolve linhas genéricas para a interface. |
+| `TelaRelatorios.java` | Apresenta os quatro relatórios em uma tabela, por meio de botões. |
+| `TesteRelatorios.java` | Verifica as consultas, o atraso, os leitores sem empréstimos e a preservação do histórico. |
+| `TelaPrincipal.java` | Abre as janelas de livros, leitores, empréstimos e relatórios. |
+| `Main.java` | Inicia a tela principal do sistema. |
+
+### Executar o sistema
+
+Na pasta `bibliotech`, com MariaDB ativo e as variáveis `DB_USER` e `DB_PASSWORD` configuradas:
+
+```bash
+javac -cp ".:lib/*" *.java
+java -cp ".:lib/*" Main
+```
+
+A tela principal oferece acesso às quatro áreas. Na janela **Relatórios**, escolha um dos quatro botões para atualizar a tabela.
+
+### Testes
+
+```bash
+javac -cp ".:lib/*" *.java
+java -cp ".:lib/*" TesteEmprestimos
+java -cp ".:lib/*" TesteLeitores
+java -cp ".:lib/*" TesteCorrecoes
+java -cp ".:lib/*" TesteRequisitos
+java -cp ".:lib/*" TesteRelatorios
+```
+
+O `TesteRelatorios` cria registros temporários identificados por matrículas aleatórias, verifica 11 comportamentos e remove apenas os registros que criou. Para consultar atrasos sem esperar o prazo real, o teste envelhece somente o empréstimo temporário.
+
+### Dados de demonstração
+
+Para que os relatórios tenham conteúdo, mantenha no banco pelo menos dois empréstimos em aberto e um devolvido. Um empréstimo atrasado pode ser criado para demonstração ajustando temporariamente `data_prevista` no MariaDB; não é necessário criar uma coluna de situação, pois o atraso é calculado a partir da data atual.
+
+### Verificação automática no GitHub
+
+O workflow `.github/workflows/bibliotech-tests.yml` prepara MariaDB, compila as classes e executa os testes de integração a cada alteração nos arquivos do BiblioTech. O resultado da execução fica na aba **Actions** do repositório.
+
+### O que ainda não faz
+
+- Reservar livros.
+- Autenticar usuários e separar permissões por perfil.
+- Exportar os relatórios para arquivos.

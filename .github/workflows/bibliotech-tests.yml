@@ -1,0 +1,72 @@
+name: Testes do BiblioTech
+
+on:
+  push:
+    paths:
+      - "bibliotech/**"
+      - ".github/workflows/bibliotech-tests.yml"
+  pull_request:
+    paths:
+      - "bibliotech/**"
+      - ".github/workflows/bibliotech-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: bibliotech
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    defaults:
+      run:
+        working-directory: bibliotech
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+      - name: Preparar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Aguardar e preparar banco
+        run: |
+          for tentativa in {1..30}; do
+            mariadb -h 127.0.0.1 -uroot -proot -e "SELECT 1" && break
+            sleep 2
+          done
+          mariadb -h 127.0.0.1 -uroot -proot < banco.sql
+          mariadb -h 127.0.0.1 -uroot -proot bibliotech -e "INSERT INTO livros (titulo, autor, ano) VALUES ('Livro base CI', 'Teste automático', 2026)"
+      - name: Compilar todas as classes
+        run: javac -cp ".:lib/*" *.java
+      - name: Testar empréstimos
+        env:
+          DB_USER: root
+          DB_PASSWORD: root
+        run: java -cp ".:lib/*" TesteEmprestimos
+      - name: Testar leitores
+        env:
+          DB_USER: root
+          DB_PASSWORD: root
+        run: java -cp ".:lib/*" TesteLeitores
+      - name: Testar correções
+        env:
+          DB_USER: root
+          DB_PASSWORD: root
+        run: java -cp ".:lib/*" TesteCorrecoes
+      - name: Testar requisitos
+        run: java -cp ".:lib/*" TesteRequisitos
+      - name: Testar relatórios
+        env:
+          DB_USER: root
+          DB_PASSWORD: root
+        run: java -cp ".:lib/*" TesteRelatorios
