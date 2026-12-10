@@ -38,6 +38,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Instalar cliente MariaDB
+        run: sudo apt-get update && sudo apt-get install -y mariadb-client
       - name: Aguardar e preparar banco
         run: |
           for tentativa in {1..30}; do
